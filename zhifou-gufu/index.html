@@ -20,7 +20,12 @@
   #cap{position:fixed;left:0;right:0;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 92px);text-align:center;pointer-events:none;font-size:20px;letter-spacing:.3em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.75);opacity:0;transition:opacity 1s}
   #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#e9e4d8;font-size:16px;letter-spacing:.3em;z-index:9;transition:opacity .8s}
 </style>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://registry.npmmirror.com/three/0.170.0/files/build/three.module.min.js","three/addons/":"https://registry.npmmirror.com/three/0.170.0/files/examples/jsm/"}}</script>
+<script>
+window.addEventListener('error',function(e){var l=document.getElementById('load');if(l)l.innerHTML='加载出错：'+(e.message||e.type)+'<br>请截图发给作者';},true);
+window.addEventListener('unhandledrejection',function(e){var l=document.getElementById('load');if(l)l.innerHTML='加载出错：'+(e.reason&&e.reason.message||e.reason)+'<br>请截图发给作者';});
+setTimeout(function(){var l=document.getElementById('load');if(l&&!l.dataset.err)l.innerHTML='侯府营造中…<br><small>网络较慢，请稍候或刷新</small>';},12000);
+</script>
 </head>
 <body>
 <div id="load">侯府营造中…</div>

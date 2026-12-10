@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { OrbitControls } from './vendor/OrbitControls.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ------------------------------------------------------------
 // 知否 · 宁远侯府 —— 程序化 Three.js 场景（无外部模型，全部代码生成）
