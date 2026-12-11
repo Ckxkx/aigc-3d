@@ -140,7 +140,6 @@ export function buildCompound(progress) {
   // ---------- 院门：三间门屋，暗褐大门、门钉铺首、抱鼓石，匾额「嘉禧居」----------
   progress('营造 · 院门');
   const gate = hall({ x: 0, z: 21, w: 9, d: 5, bays: 3, colH: 4.2, platH: 0.9, k: 0.85, front: 'gate', lift: 0.7, beasts: 3, ridgeScale: 0.85 });
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.75), new THREE.MeshStandardMaterial({ map: textPlate('嘉禧居', '#efe6d0', '#2e2a26'), roughness: 0.55 }));
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 0.7), new THREE.MeshStandardMaterial({ map: textPlate('嘉禧居', '#efe6d0', '#2e2a26'), roughness: 0.55 }));
   plate.position.copy(gate.F.world(0, 4.72, 0.165)); world.add(plate);
   gate.F.box(2.7, 0.8, 0.06, M.lacquer, 0, 4.72, 0.12);
