@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>知否 · 嘉禧居 3D</title>
+<meta name="description" content="《知否》澄园嘉禧居同人致敬 · 纯代码生成的可进入 3D 院落：海棠、游廊、正房室内，可步行。">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#d6d7cd;font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","STSong","Noto Serif SC",serif;color:#2b2420;-webkit-user-select:none;user-select:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+  #title{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;padding:8px 16px 9px;background:rgba(243,236,220,.86);border:1px solid rgba(70,50,35,.22);border-radius:3px;box-shadow:0 2px 10px rgba(0,0,0,.08);pointer-events:none}
+  #title h1{margin:0;font-size:22px;font-weight:400;letter-spacing:.3em}
+  #title p{margin:3px 0 0;font-size:11px;letter-spacing:.18em;opacity:.7}
+  #scene{position:fixed;left:16px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 112px);pointer-events:none;color:#2b2420;text-shadow:0 1px 6px rgba(255,255,255,.7)}
+  #sceneName{font-size:20px;letter-spacing:.25em}
+  #poem{margin-top:4px;font-size:14px;letter-spacing:.12em;opacity:.85}
+  #tools{position:fixed;top:max(16px,env(safe-area-inset-top));right:14px;display:flex;gap:6px;z-index:3}
+  #tools button,#bar button{border:1px solid rgba(60,40,30,.35);background:rgba(250,246,238,.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#3a2a22;border-radius:18px;font-size:13px;font-family:inherit;letter-spacing:.1em;cursor:pointer}
+  #tools button{padding:5px 11px}
+  #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,calc(env(safe-area-inset-bottom) + 12px));display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:min(94vw,700px);z-index:3}
+  #bar button{padding:7px 13px}
+  #tools button.on,#bar button.on{background:#3a2a22;color:#e9dcb8;border-color:#3a2a22}
+  #hint{position:fixed;left:0;right:0;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 64px);text-align:center;pointer-events:none;font-size:12px;letter-spacing:.12em;color:#2f2620;text-shadow:0 1px 4px rgba(255,255,255,.8);opacity:.85}
+  #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);pointer-events:none;padding:10px 22px;border-radius:22px;background:rgba(28,20,16,.72);color:#f6e8cc;font-size:17px;letter-spacing:.2em;opacity:0;transition:opacity .5s,transform .5s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  #foot{position:fixed;right:10px;bottom:6px;font-size:10px;opacity:.55;pointer-events:none;letter-spacing:.08em}
+  body.walking #hint,body.night #hint,body.night #scene,body.night #foot{color:#f0e4cc;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  body.night #title{background:rgba(30,24,20,.7);color:#f0e4cc;border-color:rgba(240,228,204,.25)}
+  body.night #tools button,body.night #bar button{background:rgba(30,24,20,.6);color:#f0e4cc;border-color:rgba(240,228,204,.35)}
+  body.night #tools button.on,body.night #bar button.on{background:#e9dcb8;color:#2b2420}
+  #joy{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:calc(max(26px,env(safe-area-inset-bottom)) + 70px);width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);display:none;touch-action:none;z-index:2}
+  #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
+  @media (pointer:coarse){ body.walking #joy{display:block} }
+  #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 3px rgba(0,0,0,.6);display:none;pointer-events:none}
+  body.walking #cross{display:block}
+  body.noui #bar,body.noui #title,body.noui #scene,body.noui #hint,body.noui #foot,body.noui #tools{display:none}
+  @media (max-width:700px){ #scene{bottom:auto;top:96px} #hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 118px)} }
+  #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#e9e4d8;font-size:16px;letter-spacing:.3em;z-index:9;transition:opacity .8s;text-align:center;line-height:1.8}
+  #load .bar{width:220px;height:3px;background:rgba(58,42,34,.15);margin:14px auto 6px;border-radius:2px;overflow:hidden}
+  #load .bar i{display:block;height:100%;background:#3a2a22;transition:width .3s}
+  #load small{font-size:11px;opacity:.6;letter-spacing:.15em}
+</style>
+<script async src="https://registry.npmmirror.com/es-module-shims/1.10.0/files/dist/es-module-shims.js"></script>
+<script type="importmap">{"imports":{"three":"https://registry.npmmirror.com/three/0.170.0/files/build/three.module.min.js","three/addons/":"https://registry.npmmirror.com/three/0.170.0/files/examples/jsm/"}}</script>
+<script>
+window.addEventListener('error',function(e){var l=document.getElementById('load');if(l){l.dataset.err=1;l.style.opacity=1;l.innerHTML='加载出错：'+(e.message||(e.target&&e.target.src)||e.type)+'<br><small>请截图发给作者</small>';}},true);
+window.addEventListener('unhandledrejection',function(e){var l=document.getElementById('load');if(l){l.dataset.err=1;l.style.opacity=1;l.innerHTML='加载出错：'+(e.reason&&e.reason.message||e.reason)+'<br><small>请截图发给作者</small>';}});
+setTimeout(function(){var l=document.getElementById('load');if(l&&!l.dataset.err&&!window.__ready&&l.innerHTML.indexOf('%')<0)l.innerHTML='庭院营造中…<br><small>网络较慢，请稍候或刷新</small>';},15000);
+</script>
+</head>
+<body>
+<div id="load">庭院营造中…<small>首次加载需生成全部砖瓦草木，约 10–30 秒</small></div>
+<canvas id="c" tabindex="0"></canvas>
+<div id="title"><h1>嘉禧居</h1><p>知否 · 澄园 · 非官方同人</p></div>
+<div id="scene"><div id="sceneName"></div><div id="poem"></div></div>
+<div id="tools">
+  <button id="tWalk">步行</button>
+  <button id="tPetal" class="on">落花</button>
+  <button id="tFull">全屏</button>
+</div>
+<div id="cross"></div>
+<div id="toast"></div>
+<div id="hint"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="bar"></div>
+<div id="foot">非官方同人致敬 · 建筑为风格化演绎</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
